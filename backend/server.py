@@ -318,18 +318,22 @@ async def predict_stock(req: PredictionRequest, user: dict = Depends(get_current
         closes = [d["close"] for d in data]
         indicators = compute_indicators(data)
 
-        # ML-based prediction using linear regression
-        from sklearn.linear_model import LinearRegression
-        X = np.arange(len(closes)).reshape(-1, 1)
-        y = np.array(closes)
-        model = LinearRegression()
-        model.fit(X, y)
+        # Pure numpy linear regression (no scikit-learn needed)
+        X = np.arange(len(closes), dtype=float)
+        y = np.array(closes, dtype=float)
+        n = len(X)
+        x_mean, y_mean = np.mean(X), np.mean(y)
+        slope = np.sum((X - x_mean) * (y - y_mean)) / np.sum((X - x_mean) ** 2)
+        intercept = y_mean - slope * x_mean
 
-        future_X = np.arange(len(closes), len(closes) + req.days).reshape(-1, 1)
-        ml_predictions = model.predict(future_X).tolist()
+        future_X = np.arange(len(closes), len(closes) + req.days, dtype=float)
+        ml_predictions = (slope * future_X + intercept).tolist()
 
-        # Calculate confidence based on R² score
-        r2 = model.score(X, y)
+        # Calculate R² confidence score
+        y_pred = slope * X + intercept
+        ss_res = np.sum((y - y_pred) ** 2)
+        ss_tot = np.sum((y - y_mean) ** 2)
+        r2 = 1 - (ss_res / ss_tot) if ss_tot != 0 else 0
         confidence = min(max(r2 * 100, 20), 85)
 
         # Moving average trend
@@ -731,10 +735,11 @@ async def health():
 # Include router
 app.include_router(api_router)
 
+cors_origins = os.environ.get("CORS_ORIGINS", "*").split(",")
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
