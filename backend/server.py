@@ -399,7 +399,10 @@ async def get_portfolio(user: dict = Depends(get_current_user)):
     if not portfolio:
         raise HTTPException(status_code=404, detail="Portfolio not found")
 
-    positions = await db.positions.find({"user_id": user["user_id"]}, {"_id": 0}).to_list(100)
+    positions = await db.positions.find(
+        {"user_id": user["user_id"]},
+        {"_id": 0, "ticker": 1, "qty": 1, "avg_price": 1, "current_price": 1, "current_value": 1, "pnl": 1, "pnl_pct": 1}
+    ).limit(100).to_list(None)
 
     # Calculate total portfolio value
     total_value = portfolio["cash_balance"]
@@ -436,7 +439,10 @@ async def place_order(order: OrderCreate, user: dict = Depends(get_current_user)
         raise HTTPException(status_code=404, detail="Portfolio not found")
 
     total_value = portfolio["cash_balance"]
-    positions = await db.positions.find({"user_id": user["user_id"]}, {"_id": 0}).to_list(100)
+    positions = await db.positions.find(
+        {"user_id": user["user_id"]},
+        {"_id": 0, "current_value": 1}
+    ).limit(100).to_list(None)
     for pos in positions:
         total_value += pos.get("current_value", 0)
 
@@ -538,7 +544,10 @@ async def place_order(order: OrderCreate, user: dict = Depends(get_current_user)
 
 @api_router.get("/orders")
 async def get_orders(user: dict = Depends(get_current_user)):
-    orders = await db.orders.find({"user_id": user["user_id"]}, {"_id": 0}).sort("created_at", -1).to_list(50)
+    orders = await db.orders.find(
+        {"user_id": user["user_id"]},
+        {"_id": 0, "order_id": 1, "ticker": 1, "side": 1, "qty": 1, "price": 1, "total": 1, "status": 1, "created_at": 1}
+    ).sort("created_at", -1).limit(50).to_list(None)
     return {"orders": orders}
 
 # ============ BACKTESTING ============
@@ -668,7 +677,10 @@ async def run_backtest(req: BacktestRequest, user: dict = Depends(get_current_us
 
 @api_router.get("/backtests")
 async def get_backtests(user: dict = Depends(get_current_user)):
-    results = await db.backtests.find({"user_id": user["user_id"]}, {"_id": 0, "user_id": 0}).sort("created_at", -1).to_list(20)
+    results = await db.backtests.find(
+        {"user_id": user["user_id"]},
+        {"_id": 0, "user_id": 0, "equity_curve": 0}
+    ).sort("created_at", -1).limit(20).to_list(None)
     return {"backtests": results}
 
 # ============ SETTINGS ============
@@ -712,7 +724,10 @@ async def toggle_kill_switch(user: dict = Depends(get_current_user)):
 
     if new_state:
         # Liquidate all positions
-        positions = await db.positions.find({"user_id": user["user_id"]}).to_list(100)
+        positions = await db.positions.find(
+            {"user_id": user["user_id"]},
+            {"current_value": 1, "qty": 1, "current_price": 1}
+        ).limit(100).to_list(None)
         total_liquidated = 0
         for pos in positions:
             value = pos.get("current_value", pos["qty"] * pos["current_price"])
