@@ -1,0 +1,178 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "HFT-01: The Quant Terminal",
+      "tone": "Elite, Precision, Mission-Critical, High-Velocity",
+      "keywords": ["Kernel Bypass", "Zero Allocation", "Nanosecond", "Lock-Free"],
+      "aesthetic": "Cyberpunk Command Center"
+    },
+    "typography": {
+      "font_family": {
+        "primary": "JetBrains Mono, Fira Code, monospace",
+        "secondary": "Inter, system-ui, sans-serif"
+      },
+      "scale": {
+        "h1": "text-4xl font-mono font-bold tracking-tight uppercase",
+        "h2": "text-2xl font-mono font-semibold tracking-tight uppercase border-l-4 border-primary pl-4",
+        "h3": "text-xl font-mono font-medium text-accent-foreground/90",
+        "body": "text-sm font-sans leading-relaxed text-muted-foreground",
+        "code": "text-xs font-mono bg-black/50 p-1 rounded text-green-400",
+        "label": "text-[10px] uppercase tracking-widest text-muted-foreground font-mono"
+      }
+    },
+    "colors": {
+      "background": {
+        "default": "#050505",
+        "card": "#0A0A0A",
+        "panel": "#0F0F0F",
+        "terminal": "#000000"
+      },
+      "foreground": {
+        "default": "#E1E1E1",
+        "muted": "#888888",
+        "code_comment": "#6A9955"
+      },
+      "accents": {
+        "primary": "#00FF94", 
+        "secondary": "#00E5FF", 
+        "destructive": "#FF0055", 
+        "warning": "#FFB800",
+        "purple": "#BD00FF"
+      },
+      "borders": {
+        "default": "#222222",
+        "active": "#444444",
+        "highlight": "#00FF94"
+      }
+    },
+    "layout": {
+      "grid_system": "Bento Grid (CSS Grid)",
+      "container_style": "Sharp edges, 1px borders, No shadows (or very subtle glow), high density",
+      "spacing": "Compact (p-4, gap-4) for data density",
+      "radius": "rounded-none"
+    },
+    "visual_enhancers": {
+      "glassmorphism": "Only for overlays (backdrop-blur-md bg-black/80)",
+      "borders": "1px solid border-white/10",
+      "gradients": "Subtle radial gradients for 'spotlight' effects only. No full screen gradients.",
+      "shadows": "None. Use borders and glows.",
+      "motion": "Instant (0.1s) or 'Scanline' effects. No bouncy springs."
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-black font-mono uppercase text-xs tracking-widest hover:bg-primary/90 rounded-none border border-primary",
+      "secondary": "bg-transparent text-primary border border-primary/50 hover:bg-primary/10 hover:border-primary rounded-none font-mono uppercase text-xs",
+      "destructive": "bg-destructive/10 text-destructive border border-destructive/50 hover:bg-destructive/20 rounded-none font-mono uppercase text-xs"
+    },
+    "cards": {
+      "default": "bg-card border border-border/40 rounded-none p-6 relative overflow-hidden",
+      "interactive": "bg-card border border-border/40 hover:border-primary/50 transition-colors duration-200 cursor-pointer group"
+    },
+    "inputs": {
+      "default": "bg-black border border-white/20 text-white font-mono text-sm focus:border-primary rounded-none h-10 px-3"
+    },
+    "badges": {
+      "latency": "bg-black border border-green-500/30 text-green-400 font-mono text-[10px] px-2 py-0.5",
+      "risk": "bg-black border border-red-500/30 text-red-400 font-mono text-[10px] px-2 py-0.5"
+    }
+  },
+  "assets": {
+    "images": [
+      {
+        "category": "hero_background",
+        "url": "https://images.unsplash.com/photo-1762279388956-1c098163a2a8",
+        "description": "Abstract neon digital landscape for the main dashboard background (use with heavy overlay/opacity)",
+        "placement": "Global background or Hero section overlay"
+      },
+      {
+        "category": "hardware_visualization",
+        "url": "https://images.unsplash.com/photo-1642229407672-32411805153f",
+        "description": "Microprocessor macro shot for Latency/Hardware Optimization section",
+        "placement": "Latency Optimization Panel"
+      },
+      {
+        "category": "execution_visualization",
+        "url": "https://images.unsplash.com/photo-1762279389006-43963a0cee55",
+        "description": "Abstract neon lines for Order Execution or Risk Management panels",
+        "placement": "Risk/Execution Panel Background"
+      }
+    ],
+    "icons": "Lucide React (already installed). Use: `Cpu`, `Zap`, `Activity`, `Server`, `ShieldAlert`, `GitGraph`, `Terminal`, `Code`, `Layers`"
+  },
+  "pages_structure": {
+    "dashboard": {
+      "layout": "grid grid-cols-12 gap-4 p-4 h-screen overflow-hidden",
+      "sections": [
+        {
+          "name": "Sidebar/Nav",
+          "span": "col-span-1 border-r border-border/40 flex flex-col items-center py-4 gap-6",
+          "content": "Icon-only navigation with tooltips"
+        },
+        {
+          "name": "Main Content Area",
+          "span": "col-span-11 grid grid-cols-12 grid-rows-6 gap-4",
+          "sub_sections": [
+            {
+              "name": "System Status Header",
+              "span": "col-span-12 row-span-1 flex justify-between items-center border-b border-border/40 px-4",
+              "content": "Latency metrics, Market Status (Open/Close), Connection Health"
+            },
+            {
+              "name": "Architecture Visualizer",
+              "span": "col-span-8 row-span-3 bg-black/40 border border-border/20 relative",
+              "content": "Mermaid.js diagram of current subsystem (Market Data -> Strategy -> Execution)"
+            },
+            {
+              "name": "Code Inspector",
+              "span": "col-span-4 row-span-5 bg-[#0d0d0d] border border-border/20 overflow-auto font-mono text-xs",
+              "content": "C++ Header viewer with syntax highlighting. Shows 'Hot Path' code."
+            },
+            {
+              "name": "Metric Deep Dive",
+              "span": "col-span-4 row-span-2 bg-card border border-border/20 p-4",
+              "content": "Real-time charts (Recharts) for Latency Histogram or Order Book depth"
+            },
+            {
+              "name": "Optimization Panel",
+              "span": "col-span-4 row-span-2 bg-card border border-border/20 p-4 relative group",
+              "content": "Explains 'Kernel Bypass' or 'SPSC Queue' with hardware image background"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. FORCE DARK MODE: Add 'dark' class to html/body tag immediately. Do not implement a toggle.",
+    "2. MONOSPACE EVERYTHING: Use 'font-mono' for 80% of the text. Only use sans-serif for long descriptions.",
+    "3. SHARP EDGES: Add 'rounded-none' to all Shadcn components (Cards, Buttons, Inputs, Dialogs).",
+    "4. MERMAID DIAGRAMS: Use a dark theme configuration for Mermaid.js. Primary nodes should be black with neon borders.",
+    "5. CODE HIGHLIGHTING: Use a dark syntax theme (e.g., VScode Dark or Dracula).",
+    "6. MICRO-INTERACTIONS: Hovering a component should highlight its border with the primary neon color (#00FF94).",
+    "7. DATA DENSITY: Avoid large paddings. This is an engineering tool. Compactness is a feature.",
+    "8. GLOW EFFECTS: Use 'drop-shadow-[0_0_8px_rgba(0,255,148,0.5)]' sparingly on active elements.",
+    "9. Use 'recharts' for data visualization. Style them minimal (no grid lines, just data).",
+    "10. For the 'Code Inspector', mock C++ code snippets that demonstrate: template metaprogramming, alignas(64), and memory fences."
+  ],
+  "universal_guidelines": [
+    "You tend to converge toward generic, 'on distribution' outputs. In frontend design, this creates what users call the 'AI slop' aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy",
+    "Use glass-morphism effects with backdrop filters (12-24px blur)",
+    "You MUST NOT apply universal transition. Eg: 'transition: all'. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms",
+    "You MUST NOT center align the app container, ie do not add '.App { text-align: center; }' in the css file. This disrupts the human natural reading flow of text",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories (especially sponsor logos) = main agent will use placeholder text which is FORBIDDEN",
+    "Prioritize using pre-existing components from src/components/ui when applicable",
+    "Create new components that match the style and conventions of existing components when needed",
+    "Components MUST use named exports (export const ComponentName = ...)",
+    "Pages MUST use default exports (export default function PageName() {...})",
+    "Use 'sonner' for toasts"
+  ]
+}
