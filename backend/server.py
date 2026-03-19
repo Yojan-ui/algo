@@ -5,68 +5,84 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
-
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
-
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "HFT-01 Architecture Platform", "status": "OPERATIONAL"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+@api_router.get("/hft/metrics")
+async def get_metrics():
+    return {
+        "latency_histogram": [
+            {"bucket": "0-100ns", "count": 45},
+            {"bucket": "100-200ns", "count": 180},
+            {"bucket": "200-500ns", "count": 320},
+            {"bucket": "500ns-1us", "count": 150},
+            {"bucket": "1-2us", "count": 60},
+            {"bucket": "2-5us", "count": 25},
+            {"bucket": "5-10us", "count": 8},
+            {"bucket": ">10us", "count": 2},
+        ],
+        "orderbook": [
+            {"price": "100.05", "bid_size": 0, "ask_size": 1200},
+            {"price": "100.04", "bid_size": 0, "ask_size": 2800},
+            {"price": "100.03", "bid_size": 0, "ask_size": 5100},
+            {"price": "100.02", "bid_size": 0, "ask_size": 8500},
+            {"price": "100.01", "bid_size": 0, "ask_size": 12000},
+            {"price": "100.00", "bid_size": 15000, "ask_size": 0},
+            {"price": "99.99", "bid_size": 11000, "ask_size": 0},
+            {"price": "99.98", "bid_size": 7500, "ask_size": 0},
+            {"price": "99.97", "bid_size": 4200, "ask_size": 0},
+            {"price": "99.96", "bid_size": 1800, "ask_size": 0},
+        ],
+        "throughput": [
+            {"time": "09:30", "msgs": 3200000},
+            {"time": "09:45", "msgs": 4100000},
+            {"time": "10:00", "msgs": 3800000},
+            {"time": "10:15", "msgs": 4500000},
+            {"time": "10:30", "msgs": 4200000},
+            {"time": "10:45", "msgs": 3900000},
+            {"time": "11:00", "msgs": 3600000},
+            {"time": "11:15", "msgs": 3400000},
+            {"time": "11:30", "msgs": 3100000},
+        ],
+        "stats": {
+            "median_latency_ns": 340,
+            "p99_latency_ns": 2100,
+            "p999_latency_ns": 8500,
+            "messages_per_second": 4200000,
+            "orders_per_second": 85000,
+            "feed_handlers_active": 4,
+            "venues_connected": 6,
+            "uptime_hours": 2847.3
+        }
+    }
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.get("/hft/volatility-code")
+async def get_volatility_code():
+    vol_file = ROOT_DIR / "ml_volatility.py"
+    if vol_file.exists():
+        return {
+            "code": vol_file.read_text(),
+            "language": "python",
+            "filename": "ml_volatility.py"
+        }
+    return {
+        "code": "# ML Volatility Strategy - File not available",
+        "language": "python",
+        "filename": "ml_volatility.py"
+    }
 
-# Include the router in the main app
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +93,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
