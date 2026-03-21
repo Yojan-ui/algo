@@ -70,7 +70,7 @@ async def get_metrics():
 
 @api_router.get("/hft/volatility-code")
 async def get_volatility_code():
-    vol_file = ROOT_DIR / "ml_volatility.py"
+    vol_file = ROOT_DIR / "ml_volatility.py.txt"
     if vol_file.exists():
         return {
             "code": vol_file.read_text(),
