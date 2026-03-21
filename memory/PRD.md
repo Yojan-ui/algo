@@ -85,9 +85,20 @@ Full-stack mobile trading application built with React Native Expo (frontend), F
   - Dashboard → (tabs)/index.tsx
   - Search → (tabs)/search.tsx
   - Trade → (tabs)/trade.tsx
+  - HFT Monitor → (tabs)/hft.tsx ← NEW (quant-arch integration)
   - Backtest → (tabs)/backtest.tsx
   - Settings → (tabs)/settings.tsx
 - **Stock Detail** → stock/[ticker].tsx (modal)
+
+## Quant-Arch HFT Integration
+- **Source**: https://quant-arch.preview.emergentagent.com
+- **Backend Proxy**: `/api/hft/status` (public), `/api/hft/metrics` (authenticated)
+- **Data Flow**: quant-arch API → FastAPI proxy → React Native frontend
+- **HFT Tab Sub-views**:
+  - **Metrics**: Latency distribution histogram, message throughput chart, P999 latency, feed handlers
+  - **Order Book**: L2 depth with bid/ask size bars, 10 price levels
+  - **Pipeline**: Full NIC-to-NIC critical path visualization with 21 stages, architecture info cards (Kernel Bypass, Lock-Free SPSC, CPU Isolation, Hugepage Memory)
+- **Real-time Stats**: 340ns median latency, 2100ns P99, 4.2M msgs/s, 85K orders/s, 6 venues
 
 ## Business Enhancement
 - **Premium Tier**: Offer real-time AI predictions and advanced backtesting strategies (pairs trading, options) as a subscription ($19.99/mo) to monetize the app
