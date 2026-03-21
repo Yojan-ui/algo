@@ -747,6 +747,42 @@ async def toggle_kill_switch(user: dict = Depends(get_current_user)):
 async def health():
     return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
 
+# ============ QUANT-ARCH HFT INTEGRATION ============
+
+import httpx
+
+QUANT_ARCH_URL = os.environ.get("QUANT_ARCH_URL", "")
+
+@api_router.get("/hft/status")
+async def hft_status():
+    if not QUANT_ARCH_URL:
+        raise HTTPException(status_code=503, detail="Quant-Arch not configured")
+    try:
+        async with httpx.AsyncClient(timeout=10) as client_http:
+            res = await client_http.get(f"{QUANT_ARCH_URL}/api/")
+            return res.json()
+    except Exception as e:
+        logger.error(f"HFT status error: {e}")
+        raise HTTPException(status_code=503, detail="Quant-Arch unreachable")
+
+@api_router.get("/hft/metrics")
+async def hft_metrics(user: dict = Depends(get_current_user)):
+    if not QUANT_ARCH_URL:
+        raise HTTPException(status_code=503, detail="Quant-Arch not configured")
+    try:
+        async with httpx.AsyncClient(timeout=15) as client_http:
+            res = await client_http.get(f"{QUANT_ARCH_URL}/api/hft/metrics")
+            data = res.json()
+            return {
+                "stats": data.get("stats", {}),
+                "latency_histogram": data.get("latency_histogram", []),
+                "orderbook": data.get("orderbook", []),
+                "throughput": data.get("throughput", []),
+            }
+    except Exception as e:
+        logger.error(f"HFT metrics error: {e}")
+        raise HTTPException(status_code=503, detail="Failed to fetch HFT metrics")
+
 # Include router
 app.include_router(api_router)
 

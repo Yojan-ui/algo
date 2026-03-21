@@ -368,3 +368,59 @@ class TestSettings:
             api_client.post(f"{BASE_URL}/api/settings/kill-switch", headers=auth_headers)
         else:
             print(f"⚠ Kill switch test skipped (was already inactive)")
+
+class TestHFT:
+    """HFT / Quant-Arch integration endpoints"""
+    
+    def test_hft_status_unauthenticated(self, api_client):
+        """Test GET /api/hft/status - no auth required"""
+        response = api_client.get(f"{BASE_URL}/api/hft/status")
+        assert response.status_code == 200
+        data = response.json()
+        assert "status" in data
+        assert data["status"] == "OPERATIONAL"
+        print(f"✓ HFT status check (unauthenticated): {data['status']}")
+    
+    def test_hft_metrics_authenticated(self, api_client, auth_headers):
+        """Test GET /api/hft/metrics - auth required"""
+        response = api_client.get(f"{BASE_URL}/api/hft/metrics", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        
+        # Verify response structure
+        assert "stats" in data
+        assert "latency_histogram" in data
+        assert "orderbook" in data
+        assert "throughput" in data
+        
+        # Verify stats fields
+        stats = data["stats"]
+        assert "median_latency_ns" in stats
+        assert "p99_latency_ns" in stats
+        assert "messages_per_second" in stats
+        assert "orders_per_second" in stats
+        assert "venues_connected" in stats
+        
+        # Verify data types and reasonable values
+        assert isinstance(stats["median_latency_ns"], int)
+        assert isinstance(stats["p99_latency_ns"], int)
+        assert isinstance(stats["messages_per_second"], int)
+        assert isinstance(stats["orders_per_second"], int)
+        assert isinstance(stats["venues_connected"], int)
+        
+        # Verify latency histogram has data
+        assert len(data["latency_histogram"]) > 0
+        
+        # Verify orderbook has data
+        assert len(data["orderbook"]) > 0
+        
+        # Verify throughput has data
+        assert len(data["throughput"]) > 0
+        
+        print(f"✓ HFT metrics fetched: Latency={stats['median_latency_ns']}ns, Throughput={stats['messages_per_second']}/s, Orders={stats['orders_per_second']}/s, Venues={stats['venues_connected']}")
+    
+    def test_hft_metrics_unauthorized(self, api_client):
+        """Test GET /api/hft/metrics without auth - should fail"""
+        response = api_client.get(f"{BASE_URL}/api/hft/metrics")
+        assert response.status_code == 401
+        print(f"✓ HFT metrics blocked without authentication")

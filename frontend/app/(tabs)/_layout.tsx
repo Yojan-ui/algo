@@ -17,7 +17,7 @@ export default function TabLayout() {
         },
         tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.textTertiary,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
       }}
     >
       <Tabs.Screen
@@ -39,6 +39,14 @@ export default function TabLayout() {
         options={{
           title: 'Trade',
           tabBarIcon: ({ color, size }) => <Ionicons name="swap-vertical" size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="hft"
+        options={{
+          title: 'HFT',
+          tabBarIcon: ({ color, size }) => <Ionicons name="pulse" size={size} color={color} />,
+          tabBarActiveTintColor: '#00FFAB',
         }}
       />
       <Tabs.Screen

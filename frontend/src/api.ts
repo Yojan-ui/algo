@@ -131,4 +131,16 @@ export const api = {
     if (!res.ok) throw new Error('Failed to toggle kill switch');
     return res.json();
   },
+
+  // HFT / Quant-Arch
+  getHftStatus: async () => {
+    const res = await fetch(`${BACKEND_URL}/api/hft/status`);
+    if (!res.ok) throw new Error('HFT system unreachable');
+    return res.json();
+  },
+  getHftMetrics: async () => {
+    const res = await fetch(`${BACKEND_URL}/api/hft/metrics`, { headers: await authHeaders() });
+    if (!res.ok) throw new Error('Failed to fetch HFT metrics');
+    return res.json();
+  },
 };
